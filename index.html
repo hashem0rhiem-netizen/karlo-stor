@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARLO STORE PRO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Tajawal', sans-serif;
+color:white;
+
+/* 🌌 شفق قطبي */
+background: linear-gradient(-45deg,
+#05070a,
+#001a33,
+#003366,
+#0f0c29,
+#1a0033);
+
+background-size: 400% 400%;
+animation: aurora 12s ease infinite;
+}
+
+@keyframes aurora{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+header{
+text-align:center;
+padding:15px;
+border-bottom:2px solid #00d2ff;
+}
+
+.logo{
+font-size:28px;
+color:#00d2ff;
+font-weight:bold;
+}
+
+.nav{
+display:flex;
+justify-content:center;
+gap:10px;
+padding:10px;
+background:rgba(0,0,0,0.4);
+backdrop-filter: blur(10px);
+position:sticky;
+top:0;
+}
+
+.nav button{
+padding:10px;
+border:none;
+border-radius:10px;
+background:rgba(255,255,255,0.05);
+color:#ccc;
+cursor:pointer;
+transition:0.3s;
+}
+
+.nav button:hover{
+transform:scale(1.05);
+box-shadow:0 0 10px #00d2ff;
+}
+
+.nav button.active{
+background:#00d2ff;
+color:black;
+}
+
+.section{display:none;padding:15px}
+.section.active{display:block}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:10px;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter: blur(10px);
+padding:10px;
+border-radius:12px;
+text-align:center;
+border:1px solid rgba(0,210,255,0.2);
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.03);
+box-shadow:0 0 20px rgba(0,210,255,0.4);
+}
+
+.card img{
+width:100%;
+border-radius:10px;
+}
+
+.price{
+color:#00d2ff;
+font-weight:bold;
+}
+
+button{
+padding:8px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:linear-gradient(45deg,#00d2ff,#3a7bd5);
+color:white;
+font-weight:bold;
+margin:3px;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 0 12px #00d2ff;
+}
+
+.admin-btn{
+position:fixed;
+top:10px;
+left:10px;
+background:#00d2ff;
+border:none;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+#admin{
+display:none;
+background:rgba(0,0,0,0.6);
+backdrop-filter: blur(10px);
+margin:15px;
+padding:15px;
+border-radius:12px;
+}
+
+input{
+width:100%;
+padding:8px;
+margin:5px 0;
+border-radius:8px;
+border:none;
+outline:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">KARLO STORE 🔥</div>
+</header>
+
+<div class="nav">
+<button class="active" onclick="show('shop',this)">الشحن</button>
+<button onclick="show('acc',this)">الحسابات</button>
+</div>
+
+<!-- 🛒 الشحن -->
+<div id="shop" class="section active">
+<div class="grid" id="shopBox"></div>
+</div>
+
+<!-- 👤 الحسابات -->
+<div id="acc" class="section">
+<div class="grid" id="accBox"></div>
+</div>
+
+<!-- 🔐 الأدمن -->
+<div id="admin">
+
+<h2>🔐 غرفة الأدمن</h2>
+
+<hr>
+
+<h3>🎮 إدارة الشحن</h3>
+<input id="pname" placeholder="اسم اللعبة">
+<input id="pprice" placeholder="السعر">
+<input type="file" id="pimg">
+<button onclick="addProduct()">إضافة شحن</button>
+
+<div id="shopAdminBox"></div>
+
+<hr>
+
+<h3>👤 إدارة الحسابات</h3>
+<input id="aname" placeholder="اسم الحساب">
+<input id="aprice" placeholder="السعر">
+<input type="file" id="aimg">
+<button onclick="addAccount()">إضافة حساب</button>
+
+<div id="accAdminBox"></div>
+
+<hr>
+
+<h3>📦 الطلبات</h3>
+<div id="ordersBox"></div>
+
+</div>
+
+<button class="admin-btn" onclick="openAdmin()">🔐</button>
+
+<script>
+
+let PASS="K@RLO-ULTRA-9X77-SECURE";
+
+let products=JSON.parse(localStorage.getItem("products"))||[
+{name:"Free Fire",price:12.5,img:"https://i.imgur.com/4Qy7FqF.jpg"},
+{name:"PUBG",price:10,img:"https://i.imgur.com/4Qy7FqF.jpg"},
+{name:"COD",price:15,img:"https://i.imgur.com/4Qy7FqF.jpg"}
+];
+
+let accounts=JSON.parse(localStorage.getItem("acc"))||[];
+
+let orders=JSON.parse(localStorage.getItem("orders"))||[];
+
+/* 📌 تنقل */
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById(id).classList.add('active');
+}
+
+/* 🛒 عرض الشحن */
+function renderShop(){
+let box=document.getElementById("shopBox");
+box.innerHTML="";
+products.forEach((p,i)=>{
+box.innerHTML+=`
+<div class="card" onclick="buy(${i})">
+<img src="${p.img}">
+<h4>${p.name}</h4>
+<div class="price">${p.price}</div>
+</div>
+`;
+});
+}
+
+/* 💰 شراء */
+function buy(i){
+
+let p=products[i];
+
+let qty=prompt("الكمية");
+if(!qty)return;
+
+let total=qty*p.price;
+
+if(!confirm("المجموع: "+total))return;
+
+let id=prompt("ID");
+if(!id)return;
+
+alert("حول على:\n0934551020\n0922131336\n1138421583");
+
+let num=prompt("رقم التحويل");
+if(!num)return;
+
+orders.push({
+game:p.name,
+qty,
+total,
+id,
+num,
+status:"pending"
+});
+
+localStorage.setItem("orders",JSON.stringify(orders));
+
+alert("جاري التحقق ⏳");
+renderOrders();
+}
+
+/* 👤 الحسابات */
+function renderAcc(){
+let box=document.getElementById("accBox");
+box.innerHTML="";
+accounts.forEach(a=>{
+box.innerHTML+=`
+<div class="card">
+<img src="${a.img}">
+<h4>${a.name}</h4>
+<div class="price">${a.price}</div>
+<button onclick="wa('${a.name}')">شراء</button>
+</div>
+`;
+});
+}
+
+function wa(name){
+window.location.href="https://wa.me/218934551020?text="+encodeURIComponent("اريد شراء حساب "+name);
+}
+
+/* 🔐 دخول الأدمن */
+function openAdmin(){
+let p=prompt("كلمة السر:");
+if((p||"").trim()===PASS){
+document.getElementById("admin").style.display="block";
+renderShopAdmin();
+renderAccAdmin();
+renderOrders();
+}else alert("خطأ ❌");
+}
+
+/* 🎮 الشحن */
+function renderShopAdmin(){
+let box=document.getElementById("shopAdminBox");
+box.innerHTML="";
+products.forEach((p,i)=>{
+box.innerHTML+=`
+<div class="card">
+<h4>${p.name}</h4>
+<p>${p.price}</p>
+<button onclick="editProduct(${i})">تعديل</button>
+<button onclick="deleteProduct(${i})">حذف</button>
+</div>
+`;
+});
+}
+
+function addProduct(){
+let name=pname.value;
+let price=pprice.value;
+let file=pimg.files[0];
+
+if(!name||!price||!file)return alert("املأ البيانات");
+
+let reader=new FileReader();
+reader.onload=function(){
+products.push({name,price,img:reader.result});
+localStorage.setItem("products",JSON.stringify(products));
+renderShop();
+renderShopAdmin();
+alert("تمت الإضافة ✔");
+};
+reader.readAsDataURL(file);
+}
+
+function editProduct(i){
+let p=products[i];
+products[i]={
+name:prompt("اسم",p.name),
+price:prompt("سعر",p.price),
+img:p.img
+};
+localStorage.setItem("products",JSON.stringify(products));
+renderShop();
+renderShopAdmin();
+}
+
+function deleteProduct(i){
+products.splice(i,1);
+localStorage.setItem("products",JSON.stringify(products));
+renderShop();
+renderShopAdmin();
+}
+
+/* 👤 الحسابات */
+function addAccount(){
+let name=aname.value;
+let price=aprice.value;
+let file=aimg.files[0];
+
+if(!name||!price||!file)return alert("املأ البيانات");
+
+let reader=new FileReader();
+reader.onload=function(){
+accounts.push({name,price,img:reader.result});
+localStorage.setItem("acc",JSON.stringify(accounts));
+renderAcc();
+renderAccAdmin();
+alert("تمت الإضافة ✔");
+};
+reader.readAsDataURL(file);
+}
+
+function renderAccAdmin(){
+let box=document.getElementById("accAdminBox");
+box.innerHTML="";
+accounts.forEach((a,i)=>{
+box.innerHTML+=`
+<div class="card">
+<h4>${a.name}</h4>
+<p>${a.price}</p>
+<button onclick="editAcc(${i})">تعديل</button>
+<button onclick="deleteAcc(${i})">حذف</button>
+</div>
+`;
+});
+}
+
+function editAcc(i){
+let a=accounts[i];
+accounts[i]={
+name:prompt("اسم",a.name),
+price:prompt("سعر",a.price),
+img:a.img
+};
+localStorage.setItem("acc",JSON.stringify(accounts));
+renderAcc();
+renderAccAdmin();
+}
+
+function deleteAcc(i){
+accounts.splice(i,1);
+localStorage.setItem("acc",JSON.stringify(accounts));
+renderAcc();
+renderAccAdmin();
+}
+
+/* 📦 الطلبات */
+function renderOrders(){
+let box=document.getElementById("ordersBox");
+box.innerHTML="";
+orders.forEach((o,i)=>{
+box.innerHTML+=`
+<div class="card">
+<h4>${o.game}</h4>
+<p>ID: ${o.id}</p>
+<p>${o.total}</p>
+<p>${o.status}</p>
+
+<button onclick="approve(${i})">قبول</button>
+<button onclick="reject(${i})">رفض</button>
+</div>
+`;
+});
+}
+
+function approve(i){
+orders[i].status="done";
+saveOrders();
+}
+
+function reject(i){
+orders[i].status="rejected";
+saveOrders();
+}
+
+function saveOrders(){
+localStorage.setItem("orders",JSON.stringify(orders));
+renderOrders();
+}
+
+/* تشغيل */
+renderShop();
+renderAcc();
+
+</script>
+
+</body>
+</html>
